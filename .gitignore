@@ -15,3 +15,21 @@ private/
 *.pyc
 *.egg-info/
 dist/
+
+# Local credentials, transcripts and build outputs
+*.pfx
+*.p12
+*.kdbx
+*.zip
+*.sqlite*
+*.faiss
+*.pkl
+credentials*.json
+secrets*.json
+*.local
+courseleaf*.txt
+/data/*
+!/data/PS1 - House Hunting.pdf
+!/data/PS2 - Hangman.pdf
+!/data/PS3 - Word Game.pdf
+!/data/PS5 - RSS Feed Filter.pdf

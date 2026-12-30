@@ -2,16 +2,16 @@
 
 A local LangChain app for checking course requirements. A student can ask about one brief or search all four. Each supported answer includes a quotation, a link to the source and an expandable view of the retrieved passages.
 
-[Demo script](docs/DEMO.md) · [Evaluation](docs/RESULTS.md) · [Plan](Plan.md)
+[Demo script](docs/DEMO.md) · [Evaluation](docs/RESULTS.md) · [Plan](docs/PLAN.md)
 
-![Courseleaf with the MIT Python problem sets](docs/home.png)
+![Courseleaf with the MIT Python problem sets](docs/screenshots/home.png)
 
 ## Reviewer walkthrough
 
-1. Select the Hangman question and open [the highlighted quotation](docs/highlight.png). Check the full PDF independently using the page link.
+1. Select the Hangman question and open [the highlighted quotation](docs/screenshots/highlight.png). Check the full PDF independently using the page link.
 2. Choose **Ask a follow-up**, then ask “How many warnings do I get?” The app passes one earlier question and its source to retrieval and generation. A normal question starts independently. Change the source selector to leave the follow-up.
-3. Start a new chat. Enter “When was PS5 due?” and choose **Compare retrieval**. The [live comparison](docs/compare.png) searches three indexes without generating a model answer. Expand a configuration to inspect its four matches. The secondary indexes build on first use, which can take a minute. Only the 180-character index is used to generate answers.
-4. Use **Export notes** to save a plain-text transcript with source references. **Copy answer** copies one turn. The [conversation](docs/thread.png) lives only in the current tab. Reloading or starting a new chat clears the visible turns. The server’s bounded cache remains until eviction or restart.
+3. Start a new chat. Enter “When was PS5 due?” and choose **Compare retrieval**. The [live comparison](docs/screenshots/compare.png) searches three indexes without generating a model answer. Expand a configuration to inspect its four matches. The secondary indexes build on first use, which can take a minute. Only the 180-character index is used to generate answers.
+4. Use **Export notes** to save a plain-text transcript with source references. **Copy answer** copies one turn. The [conversation](docs/screenshots/thread.png) lives only in the current tab. Reloading or starting a new chat clears the visible turns. The server’s bounded cache remains until eviction or restart.
 
 The assignment requires a working LangChain pipeline, experiments, source references and both supported and unsupported examples. The comparison interface, highlighted source viewer, one-turn follow-ups and export are additional demonstration features.
 
@@ -40,6 +40,16 @@ The [source inventory](docs/SOURCES.md) links to four original MIT OpenCourseWar
 - The four PDFs in [data](data/) are the entire library. No personal coursework or private assignment sheets are required. To download fresh copies, run `uv run python src/download.py` from the project root.
 - Load text PDFs, UTF-8 Markdown or TXT files. A scanned PDF requires separate OCR. Restart after changing documents. Only the chosen folder is indexed. The server exposes those documents on localhost and has no login. Do not expose it to a public network. The project folder is inside OneDrive, so local files may sync through Windows.
 - Inference uses Ollama on 127.0.0.1. The app needs no provider credentials. Generated answer logs stay in `.cache/` when running the evaluation.
+
+## Project structure
+
+| Directory | Contents |
+| --- | --- |
+| [src](src/) | LangChain pipeline, FastAPI server, document download and evaluation scripts |
+| [static](static/) | Browser interface, styles and interactions |
+| [data](data/) | Four public MIT OpenCourseWare PDFs |
+| [tests](tests/) | Automated checks and ten evaluation questions |
+| [docs](docs/) | Project plan, demo, sources, results and [screenshots](docs/screenshots/) |
 
 ## Architecture
 
@@ -90,6 +100,6 @@ uv run --locked python src/experiment.py
 uv run --locked python src/evaluate.py
 ```
 
-The evaluation command needs the running service. Start with a fresh server for uncached timing. See [test cases](tests/questions.json), [PDF citation](docs/pdf.png), [retrieved context](docs/passages.png) and [unsupported question](docs/unknown.png).
+The evaluation command needs the running service. Start with a fresh server for uncached timing. See [test cases](tests/questions.json), [PDF citation](docs/screenshots/pdf.png), [retrieved context](docs/screenshots/passages.png) and [unsupported question](docs/screenshots/unknown.png).
 
 Codex assisted with implementation, documentation and testing. The displayed responses are generated from the course materials. See [credits and source links](docs/SOURCES.md).

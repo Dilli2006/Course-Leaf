@@ -1,6 +1,6 @@
 # Courseleaf demo · three minutes
 
-Open [Courseleaf](http://127.0.0.1:8045/) before your turn. If it is closed, run `./start.ps1` in PowerShell from Assignment 4. Wait for startup and leave the terminal open. Keep the [answer screenshot](answer.png) available in case of a cold start.
+Open [Courseleaf](http://127.0.0.1:8045/) before your turn. If it is closed, run `./start.ps1` in PowerShell from Assignment 4. Wait for startup and leave the terminal open. Keep the [answer screenshot](screenshots/answer.png) available in case of a cold start.
 
 ## 0:00–0:25 · The problem
 
