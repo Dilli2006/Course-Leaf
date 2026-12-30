@@ -16,10 +16,12 @@ Open [Courseleaf](http://127.0.0.1:8045/) before your turn. If it is closed, run
 
 ## 1:40–2:35 · Show it
 
-1. Click the **Hangman** example. Show the number of guesses. Click the citation and find the rule in the PDF.
-2. Expand **Inspect 4 retrieved passages**. This is the actual context sent to the model.
-3. Click **Outside the course**. Explain why a cricket question should be declined even if a general model knows the answer.
-4. If time permits, ask **When was PS5 due?** Make clear this is an archived Fall 2016 course.
+1. Click **Hangman**. Show six guesses, then click **See highlighted passage**. Explain that the server checked the quote against page 4. Close the viewer.
+2. Select **Ask a follow-up** and ask “How many warnings do I get?” The earlier question and PDF give the app context. Show the three warnings.
+3. Select **New chat**, type “When was PS5 due?” and click **Compare retrieval**. Show that the short setting found the due date, then close the comparison and press **Ask**. The date refers to Fall 2016.
+4. If asked about missing information, use **Outside the course**. The handouts contain no student lounge Wi-Fi password. Use **Export notes** to keep the questions and citations.
+
+Before presenting, open Compare retrieval once so all three indexes are ready. A fresh launch builds the two additional indexes on demand.
 
 ## 2:35–2:55 · What went wrong
 

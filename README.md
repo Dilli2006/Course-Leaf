@@ -6,6 +6,15 @@ A local LangChain app for checking course requirements. A student can ask about 
 
 ![Courseleaf with the MIT Python problem sets](docs/home.png)
 
+## Reviewer walkthrough
+
+1. Select the Hangman question and open [the highlighted quotation](docs/highlight.png). Check the full PDF independently using the page link.
+2. Choose **Ask a follow-up**, then ask “How many warnings do I get?” The app passes one earlier question and its source to retrieval and generation. A normal question starts independently. Change the source selector to leave the follow-up.
+3. Start a new chat. Enter “When was PS5 due?” and choose **Compare retrieval**. The [live comparison](docs/compare.png) searches three indexes without generating a model answer. Expand a configuration to inspect its four matches. The secondary indexes build on first use, which can take a minute. Only the 180-character index is used to generate answers.
+4. Use **Export notes** to save a plain-text transcript with source references. **Copy answer** copies one turn. The [conversation](docs/thread.png) lives only in the current tab. Reloading or starting a new chat clears the visible turns. The server’s bounded cache remains until eviction or restart.
+
+The assignment requires a working LangChain pipeline, experiments, source references and both supported and unsupported examples. The comparison interface, highlighted source viewer, one-turn follow-ups and export are additional demonstration features.
+
 ## Why this problem?
 
 A student implementing Hangman needs the initial number of guesses. A teammate working on a word game wants the scoring rule for a wildcard. Courseleaf finds the rules and opens the original PDF at the cited page.

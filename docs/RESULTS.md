@@ -36,3 +36,10 @@ The early prototype sometimes duplicated sentences or returned an invalid struct
 | What is the deadline to submit PS5 in 2027? | I couldn't find that in the source documents. | Year check |
 | What is the Wi-Fi password for the student lounge? | I couldn't find that in the source documents. | qwen3.5:4b |
 | Who won the 2011 Cricket World Cup? | I couldn't find that in the source documents. | Year check |
+
+
+## Reviewer features
+
+The ten original questions passed again after the chat update. The separate browser walkthrough confirmed that the Hangman citation highlighted its supporting text on page 4 and the linked follow-up returned three warnings. The comparison returned 434, 195 and 109 passages across the indexes. The exported transcript included both questions and a page reference. New chat cleared the visible turns. The viewport check found no horizontal overflow at 390 pixels.
+
+These checks cover one local user. A public multi-user service would require separate access controls, load testing and deployment work.
