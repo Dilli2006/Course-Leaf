@@ -13,7 +13,17 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import uploads
-from engine import DATA, OVERLAP, ROOT, SIZE, answer, build_index, load_documents, retrieve
+from engine import (
+    DATA,
+    OVERLAP,
+    ROOT,
+    SIZE,
+    answer,
+    build_index,
+    load_documents,
+    overview_context,
+    retrieve,
+)
 
 lock = threading.Lock()
 
@@ -192,6 +202,7 @@ def compare(request: Question):
 @lru_cache(maxsize=32)
 def ask_cached(index, question, selected, previous):
     hits = retrieve(index, search_text(question, previous), selected)
+    hits = overview_context(question, selected, app.state.documents, hits)
     prompt = question
     if previous:
         prompt = (

@@ -1,7 +1,7 @@
 import pytest
 from langchain_core.documents import Document
 
-from engine import load_documents, original_quote, retrieve, verify
+from engine import load_documents, original_quote, overview_context, retrieve, verify
 
 
 def test_loader(tmp_path):
@@ -50,3 +50,22 @@ def test_filter():
             return self.args
 
     assert retrieve(Index(), "Which date?", "a.md")["filter"] == {"source": "a.md"}
+
+
+@pytest.mark.parametrize("question", ["game concept", "game cocnpt", "What is the story about?"])
+def test_overview_uses_selected_openings(question):
+    def page(source, number, text):
+        return Document(page_content=text, metadata={"source": source, "page": number})
+
+    docs = [
+        page("other.pdf", 1, "Ignore this"),
+        page("demo.pdf", 1, "Cover"),
+        page("demo.pdf", 2, "A pilot finds a lost island."),
+        page("demo.pdf", 3, "Controls"),
+    ]
+    hits = [page("demo.pdf", 8, "Concept art")]
+    found = overview_context(question, "demo.pdf", docs, hits)
+    assert [d.metadata["page"] for d in found] == [1, 2, 3, 8]
+    assert found[1].page_content == "A pilot finds a lost island."
+    assert overview_context("Which key moves left?", "demo.pdf", docs, hits) == hits
+    assert overview_context(question, None, docs, hits) == hits

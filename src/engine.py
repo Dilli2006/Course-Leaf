@@ -3,6 +3,7 @@
 import json
 import os
 import re
+from difflib import get_close_matches
 from functools import lru_cache
 from pathlib import Path
 
@@ -13,6 +14,7 @@ import unicodedata
 
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_community.vectorstores import FAISS
+from langchain_core.documents import Document
 from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -119,6 +121,52 @@ def retrieve(index, question, source=None):
     return hits
 
 
+def overview_context(question, source, pages, hits):
+    """Supplement short vector matches with page openings for broad questions."""
+    # Recover short, misspelled topic requests without changing precise factual queries.
+    words = question.split()
+    if len(words) <= 3 and words:
+        last = words[-1].lower().rstrip("?.!")
+        if last.startswith("co") and get_close_matches(last, ["concept"], cutoff=0.75):
+            question = " ".join([*words[:-1], "concept"])
+    if not source or not re.search(
+        r"\b(?:concepts?|premise|overview|summar(?:y|ize|ise)|main idea|what(?:'s| is) .+ about)\b",
+        question,
+        re.IGNORECASE,
+    ):
+        return hits
+    openings = []
+    for doc in pages:
+        if doc.metadata["source"] != source:
+            continue
+        text = doc.page_content[:600]
+        if len(text) < len(doc.page_content):
+            end = text.rfind(". ")
+            text = text[: end + 1] if end >= 240 else text.rsplit(" ", 1)[0]
+        openings.append(
+            Document(
+                page_content=text,
+                metadata={
+                    **doc.metadata,
+                    "id": -(len(openings) + 1),
+                    "start_index": 0,
+                    "opening": True,
+                },
+            )
+        )
+        if len(openings) == 3:
+            break
+    return openings + [
+        hit
+        for hit in hits
+        if not any(
+            hit.metadata["page"] == intro.metadata["page"]
+            and hit.page_content in intro.page_content
+            for intro in openings
+        )
+    ]
+
+
 PROMPT = ChatPromptTemplate.from_messages(
     [
         (
@@ -169,6 +217,12 @@ def verify(result, passages):
 
 
 def answer(question, docs):
+    if any(d.metadata.get("opening") for d in docs):
+        question = (
+            "Explain the requested concept or overview of the selected document in "
+            "one clear sentence. Include the main goal and how it works if supported. "
+            "Use the document itself, not references to other works. Request: " + question
+        )
     payload = json.dumps(
         {
             "question": question,

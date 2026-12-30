@@ -27,7 +27,7 @@ Open [Course Leaf](http://127.0.0.1:8045/) once startup finishes. The first run 
 ## Ask about your own document
 
 1. Click **Upload or drop a file** or drag one trusted PDF, TXT or Markdown file onto the upload area. Wait for **Ready**.
-2. The app selects your file automatically. Ask a specific question, then check the cited passage. Choose **All documents** to search the combined library.
+2. The app selects your file automatically. Try “What is this document about?” or ask a specific question, then check the cited passage. Choose **All documents** to search the combined library.
 3. Use **Remove** to discard an upload and clear the current tab’s chat. Other open tabs may still show earlier conversations until refreshed.
 
 Uploads are temporary. The local server keeps them in memory across page refreshes and drops them on shutdown. Anyone with access to the same local service can read them. Exported notes and copies you download remain on your device.
@@ -58,7 +58,8 @@ flowchart TD
     Q[Question] --> F[BGE query embedding]
     F --> E
     E --> G[Retrieve up to four passages]
-    G --> H[LangChain prompt]
+    G --> S[Add opening excerpts for selected document overviews]
+    S --> H[LangChain prompt]
     Q --> H
     H --> I[Qwen 3.5 4B via Ollama]
     I --> J{Quote found in cited passage?}
