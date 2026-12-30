@@ -66,3 +66,53 @@ def test_invalid_context(client, route):
         {"question": "X" * 421},
     ]:
         assert client.post(route, json=payload).status_code == 422
+
+
+HEADERS = {"x-courseleaf": "library"}
+
+
+def test_upload_lifecycle(client):
+    payload = {"question": "Where?", "source": "notes.md"}
+    url = "/uploads?name=notes.md"
+    assert client.post("/ask", json=payload).status_code == 422
+    assert client.put(url, content=b"Room 101", headers=HEADERS).json()["uploads"] == ["notes.md"]
+    assert client.get("/source/notes.md").text == "Room 101"
+    assert client.put(url, content=b"Other", headers=HEADERS).status_code == 409
+    assert client.post("/ask", json=payload).status_code == 200
+    assert client.delete(url, headers=HEADERS).json()["uploads"] == []
+    assert client.get("/source/notes.md").status_code == 404
+    assert client.post("/ask", json=payload).status_code == 422
+    assert client.delete("/uploads?name=PS2.pdf", headers=HEADERS).status_code == 404
+
+
+def test_upload_validation(client, monkeypatch):
+    url = "/uploads?name=notes.txt"
+    assert client.put(url, content=b"hello").status_code == 403
+    assert (
+        client.put(
+            url, content=b"test", headers={**HEADERS, "Origin": "https://example.org"}
+        ).status_code
+        == 403
+    )
+    for name, content in [
+        ("../demo.txt", b"no"),
+        ("bad.pdf", b"invalid"),
+        ("bad.html", b"hello"),
+        ("empty.txt", b" "),
+        ("bad.md", b"\xff"),
+    ]:
+        assert (
+            client.put(
+                "/uploads", params={"name": name}, content=content, headers=HEADERS
+            ).status_code
+            == 422
+        )
+    monkeypatch.setattr(app.uploads, "MAX_BYTES", 4)
+    assert client.put(url, content=b"12345", headers=HEADERS).status_code == 413
+
+    def fail(*args):
+        raise ValueError
+
+    monkeypatch.setattr(app, "build_index", fail)
+    assert client.put(url, content=b"test", headers=HEADERS).status_code == 503
+    assert client.get("/library").json()["files"] == ["PS2.pdf"]

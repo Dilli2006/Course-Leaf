@@ -5,12 +5,14 @@ import time
 from contextlib import asynccontextmanager
 from functools import lru_cache
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+import uploads
 from engine import DATA, OVERLAP, ROOT, SIZE, answer, build_index, load_documents, retrieve
 
 lock = threading.Lock()
@@ -18,16 +20,25 @@ lock = threading.Lock()
 
 @asynccontextmanager
 async def startup(app):
-    pages = load_documents()
+    replace_library(load_documents(), {})
+    yield
+    ask_cached.cache_clear()
+    app.state.documents = []
+
+
+def replace_library(pages, files, previous=None):
+    # Build before publishing changes so a failed import leaves existing answers usable.
+    index = build_index(pages, SIZE, OVERLAP, previous)
+    app.state.uploads = files
     app.state.files = sorted({d.metadata["source"] for d in pages})
     app.state.pages = {
         name: sum(d.metadata["source"] == name for d in pages) for name in app.state.files
     }
     app.state.documents = pages
     app.state.text = {(p.metadata["source"], p.metadata["page"]): p.page_content for p in pages}
-    app.state.index = build_index(pages)
+    app.state.index = index
     app.state.indexes = {(SIZE, OVERLAP): app.state.index}
-    yield
+    ask_cached.cache_clear()
 
 
 app = FastAPI(title="Courseleaf · Python Assignment Reader", lifespan=startup)
@@ -42,8 +53,14 @@ def home():
 
 @app.get("/library")
 def library():
+    with lock:
+        return snapshot()
+
+
+def snapshot():
     return {
         "files": app.state.files,
+        "uploads": list(app.state.uploads),
         "pages": app.state.pages,
         "chunks": app.state.index.index.ntotal,
         "size": SIZE,
@@ -51,10 +68,65 @@ def library():
     }
 
 
+@app.middleware("http")
+async def local_only(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
+
+def change_library(name, data=None):
+    with lock:
+        files = app.state.uploads.copy()
+        pages = app.state.documents
+        if data is None:
+            if name not in files:
+                raise HTTPException(404, "Only uploaded files can be removed.")
+            del files[name]
+            pages = [d for d in pages if d.metadata["source"] != name]
+        else:
+            if any(name.casefold() == f.casefold() for f in app.state.files):
+                raise HTTPException(409, "This name is already in the library. Rename the file.")
+            if len(files) >= 5:
+                raise HTTPException(409, "Remove an upload first (five files max).")
+            docs = uploads.parse(name, data)
+            files[name] = data
+            pages = pages + docs
+            if sum(len(d.page_content) for d in pages if d.metadata["source"] in files) > 300_000:
+                raise HTTPException(413, "Library full. Remove an upload or choose a shorter file.")
+        try:
+            replace_library(pages, files, app.state.index)
+        except Exception:  # noqa: BLE001 - hide parser and index internals from clients
+            raise HTTPException(503, "Indexing failed. Your library is unchanged.") from None
+        return snapshot()
+
+
+@app.put("/uploads")
+async def upload(request: Request, name: str):
+    uploads.validate_request(request, name)
+    data = await uploads.read_body(request)
+    return await run_in_threadpool(change_library, name, data)
+
+
+@app.delete("/uploads")
+def remove_upload(request: Request, name: str):
+    uploads.validate_request(request, name)
+    return change_library(name)
+
+
 @app.get("/source/{name}")
 def source(name: str):
-    if name not in app.state.files:
-        raise HTTPException(404)
+    with lock:
+        if name not in app.state.files:
+            raise HTTPException(404)
+        if name in app.state.uploads:
+            return Response(
+                app.state.uploads[name],
+                media_type=("application/pdf" if name.lower().endswith(".pdf") else "text/plain"),
+            )
     return FileResponse(
         DATA / name,
         media_type="application/pdf" if name.endswith(".pdf") else "text/plain",
@@ -97,9 +169,9 @@ def search_text(q, previous):
 @app.post("/compare")
 def compare(request: Question):
     """Compare the three real retrieval configurations without calling Qwen."""
-    q, previous = request.resolve(app.state.files)
     rows = []
     with lock:
+        q, previous = request.resolve(app.state.files)
         for size, overlap in [(180, 0), (480, 80), (900, 140)]:
             key = (size, overlap)
             if key not in app.state.indexes:
@@ -132,8 +204,8 @@ def ask_cached(index, question, selected, previous):
 
 @app.post("/ask")
 def ask(request: Question):
-    q, previous = request.resolve(app.state.files)
     with lock:
+        q, previous = request.resolve(app.state.files)
         start = time.monotonic()
         count = ask_cached.cache_info().hits
         try:

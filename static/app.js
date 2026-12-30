@@ -18,11 +18,25 @@ function link(parent,source,page){
 async function load(){
  const response=await fetch('/library');
  if(!response.ok)throw new Error();
- const data=await response.json();
+ showLibrary(await response.json());
+}
+function showLibrary(data){
+ $('nav').replaceChildren();$('#mine').replaceChildren();scope.length=1;
  $('#state').textContent='Local library'; $('#state').className='ready';
- const total=Object.values(data.pages).reduce((a,b)=>a+b,0);
- $('#summary').textContent=total+' pages · '+data.chunks+' passages';
+
+ $('#summary').textContent=data.files.length+' files · '+data.chunks+' passages';
  data.files.forEach(name=>{
+  if(data.uploads.includes(name)){
+   const row=add($('#mine'),'div','','upload-row');
+   const pick=action(row,name,()=>{if(!busy){scope.value=name;clearContext();q.focus()}});
+   pick.title='Ask about '+name;
+   link(row,name).textContent='Open ↗';
+   action(row,'Remove',()=>{
+    if(!busy && confirm('Remove '+name+' from this local library? This also clears the visible chat.')) changeFile(name,null);
+   });
+   add(scope,'option',name).value=name;
+   return;
+  }
   const [code,...rest]=name.replace(/\.[^.]+$/,'').split(' - ');
   const title=rest.join(' - ')||code;
   const a=link($('nav'),name);a.replaceChildren();
@@ -35,15 +49,16 @@ async function load(){
 }
 load().catch(()=>$('#state').textContent='Server offline');
 function clearContext(){
- follow=null;$('#context').hidden=true;$('#context').replaceChildren();q.placeholder='Ask about a problem set…';
+ follow=null;$('#context').hidden=true;$('#context').replaceChildren();q.placeholder=scope.value?'Ask about '+scope.value+'…':'Ask about a document…';
+ $('#samples').hidden=!!scope.value||turns.length>0;
 }
 function continueFrom(turn,c){
  if(busy)return;
  clearContext();follow=turn.input.question;scope.value=c.source;
  const label=$('#context'); label.hidden=false;
  add(label,'span','Following up on “'+follow+'”');
- action(label,'Cancel',()=>{clearContext();scope.value='';q.focus()});
- q.placeholder='Ask a follow-up about this problem set…';q.focus();
+ action(label,'Cancel',()=>{scope.value='';clearContext();q.focus()});
+ q.placeholder='Ask a follow-up about this document…';q.focus();
 }
 scope.onchange=clearContext;
 for(const [label,question] of suggestions){
@@ -117,7 +132,7 @@ function render(turn){
  const row=add(box,'div','','answer-top');
  add(row,'h2',data.claims.length?'Answer':'No supporting evidence');
  add(row,'span',data.model+' · '+(data.cached?'cached':data.seconds+' s'),'note');
- if(!data.claims.length){add(box,'p',data.answer);add(box,'div','Try a question about the rules in one of the four assignments.','explain')}
+ if(!data.claims.length){add(box,'p',data.answer);add(box,'div','Try a different question or choose a more relevant document.','explain')}
  for(const c of data.claims){
   add(box,'p',c.text);
   const ref=add(box,'div','','citation');
@@ -141,7 +156,7 @@ function transcript({data,input}){
  ...data.claims.map(c=>c.source+(c.page?' · p. '+c.page:'')+'\n“'+c.quote+'”'),data.model].filter(Boolean).join('\n\n')
 }
 $('#export').onclick=()=>{
- const text='Courseleaf · MIT OCW 6.0001 · Fall 2016\n'+$('.official').href+'\n\n'+turns.map(transcript).join('\n\n---\n\n');
+ const text='Course Leaf · Local library · Course sources\n'+$('.official').href+'\n\n'+turns.map(transcript).join('\n\n---\n\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='courseleaf-notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function active(on){
@@ -152,13 +167,13 @@ $('#new').onclick=()=>{
  turns.length=0;result.replaceChildren();clearContext();$('#status').textContent='';q.value='';scope.value='';active(false);q.focus()
 };
 const inputs=()=>({question:q.value.trim(),source:scope.value||null,previous:follow});
-$('#lab').onclick=()=>{if(q.value.trim().length<2){q.value='When was PS5 due?';scope.value='';clearContext()}compare(inputs())};
+$('#lab').onclick=()=>{if(busy)return;if(q.value.trim().length<2 && scope.value){$('#status').textContent='Type a question to compare retrieval.';q.focus();return}if(q.value.trim().length<2){q.value='When was PS5 due?';scope.value='';clearContext()}compare(inputs())};
 $('form').onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const input=inputs(),status=$('#status');
  if(input.question.length<2){status.textContent='Enter at least two characters.';q.focus();return}
- busy=true;$('#ask').disabled=true;$('#new').disabled=true;$('#lab').disabled=true;q.readOnly=true;scope.disabled=true;
- status.className='busy';status.textContent='Searching the handouts and checking the answer locally…';
+ $('#uploads').inert=true;busy=true;$('#ask').disabled=true;$('#new').disabled=true;$('#lab').disabled=true;q.readOnly=true;scope.disabled=true;
+ status.className='busy';status.textContent='Searching the documents and checking the answer locally…';
  status.scrollIntoView({block:'nearest'});
  try{
  const data=await request('/ask',input);
@@ -166,6 +181,54 @@ $('form').onsubmit=async e=>{
  active(true);q.value='';clearContext();status.textContent='';
  group.scrollIntoView({block:'start'});
  }catch(err){status.textContent=err.message+' Check the local service and try again.'}
- finally{status.className='';busy=false;$('#ask').disabled=false;$('#new').disabled=false;$('#lab').disabled=false;q.readOnly=false;scope.disabled=false}
+ finally{$('#uploads').inert=false;status.className='';busy=false;$('#ask').disabled=false;$('#new').disabled=false;$('#lab').disabled=false;q.readOnly=false;scope.disabled=false}
 };
 active(false);
+
+const picker=$('#picker'), drop=$('#drop'), progress=$('#progress');
+drop.onclick=()=>picker.click();
+picker.onchange=()=>{choose(picker.files);picker.value=''};
+function choose(files){
+ if(busy||!files.length)return;
+ if(files.length!==1){progress.textContent='Choose one file at a time.';return}
+ const file=files[0];
+ if(!/\.(pdf|txt|md)$/i.test(file.name)||!file.size||file.size>5*1024*1024){
+   progress.textContent='Choose a nonempty PDF, TXT or MD file up to 5 MB.';return;
+ }
+ changeFile(file.name,file);
+}
+for(const event of ['dragover','drop'])window.addEventListener(event,e=>{
+ if(e.dataTransfer.types.includes('Files'))e.preventDefault();
+});
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');choose(e.dataTransfer.files)};
+function changeFile(name,file){
+ if(busy)return;
+ busy=true;
+ const controls=[drop,$('#mine'),$('form'),$('#new'),$('#result'),$('#samples')];
+ controls.forEach(el=>el.inert=true);
+ progress.className='busy';
+ progress.textContent=file?'Uploading…':'Updating index…';
+ const xhr=new XMLHttpRequest();
+ xhr.open(file?'PUT':'DELETE','/uploads?'+new URLSearchParams({name}));
+ xhr.setRequestHeader('X-Courseleaf','library');
+ xhr.responseType='json';
+ xhr.upload.onprogress=e=>{if(file&&e.lengthComputable)progress.textContent='Uploading '+Math.round(100*e.loaded/e.total)+'%'};
+ xhr.upload.onload=()=>{if(file)progress.textContent='Reading text and indexing passages…'};
+ xhr.onloadend=()=>{
+  controls.forEach(el=>el.inert=false);
+  busy=false;progress.className='';
+  const data=xhr.response;
+  if(xhr.status!==200||!data){
+   progress.textContent=typeof data?.detail==='string'?data.detail:'Library unavailable. Refresh to check your files.';return;
+  }
+  if(!file)$('#new').click();
+  showLibrary(data);
+  scope.value=file?name:'';
+  clearContext();
+  progress.textContent=file?'Ready · '+data.chunks+' passages in library':'Document removed.';
+  q.focus();
+ };
+ xhr.send(file);
+}

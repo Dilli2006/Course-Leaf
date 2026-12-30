@@ -11,24 +11,35 @@
 <strong>Courseleaf</strong><span class="pipe">Assignment reader</span>
 <div id="state" role="status">Connecting…</div><button hidden id="export">Export notes</button><button hidden id="new">New chat</button></div></header>
 <div class="wrap layout">
-<aside><div class="kicker">Course library</div>
+<aside>
+<section id="uploads">
+<div class="kicker">Your documents</div>
+<input id="picker" type="file" hidden accept=".pdf,.txt,.md">
+<button type="button" id="drop" aria-describedby="limits">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+<span>Upload or drop a file</span><small id="limits">PDF, TXT or MD · 5 MB max</small></button>
+<p class="note">Local until removed or server restart. Only upload files you trust.</p>
+<div id="progress" role="status"></div>
+<div id="mine"></div>
+</section>
+<section id="course"><div class="kicker">Course library</div>
 <h2>Introduction to Computer Science and Programming in Python</h2>
 <p>MIT 6.0001 · Fall 2016</p>
 <nav aria-label="Open original problem sets"></nav>
 <div class="summary" id="summary"></div>
 <a class="official" href="https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/pages/assignments/" target="_blank" rel="noopener">MIT OpenCourseWare ↗</a>
-</aside>
+</section></aside>
 <main id="main">
-<div class="kicker">Python problem sets</div>
+<div class="kicker">Document Q&amp;A</div>
 <h1>Ask about <em>your assignment.</em></h1>
-<p>Get an answer with the exact passage and page from an MIT assignment.</p>
+<p>Search your own files or explore the MIT problem sets with source citations.</p>
 <div id="result" aria-live="polite"></div><div id="status" role="status"></div><form><div id="context" hidden></div>
 <textarea id="question" aria-label="Your question" name="question" maxlength="420" autocomplete="off" rows="3" required placeholder="How many guesses do players start with in Hangman?"></textarea>
-<div class="actions"><select name="document" aria-label="Search within"><option value="">All problem sets</option></select>
+<div class="actions"><select name="document" aria-label="Search within"><option value="">All documents</option></select>
 <button type="button" id="lab">Compare retrieval</button><button id="ask">Ask <span aria-hidden="true">↗</span></button></div>
 </form>
 
 <section id="samples"><h2>Try a question</h2>
 <div class="examples"></div></section>
-<footer>Answers can be incomplete. Check the cited PDF before relying on a rule.</footer>
+<footer>Answers can be incomplete. Check the cited source before relying on a rule.</footer>
 </main></div><dialog aria-labelledby="panel-title"><div class="dialog-top"><h2 id="panel-title"></h2><button id="close">Close</button></div><div id="panel"></div></dialog></body></html>

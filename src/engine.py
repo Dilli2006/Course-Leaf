@@ -70,14 +70,30 @@ def encoder():
     )
 
 
-def build_index(docs, size=SIZE, overlap=OVERLAP):
+def build_index(docs, size=SIZE, overlap=OVERLAP, previous=None):
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=size, chunk_overlap=overlap, add_start_index=True
     )
     chunks = splitter.split_documents(docs)
     for i, chunk in enumerate(chunks):
         chunk.metadata["id"] = i + 1
-    return FAISS.from_documents(chunks, encoder())
+    if previous is None:
+        return FAISS.from_documents(chunks, encoder())
+
+    # Reuse vectors from the current flat FAISS index without retaining deleted text.
+    rows = {
+        previous.docstore.search(key).page_content: row
+        for row, key in previous.index_to_docstore_id.items()
+    }
+    texts = [doc.page_content for doc in chunks]
+    missing = list(dict.fromkeys(text for text in texts if text not in rows))
+    model = encoder()
+    fresh = dict(zip(missing, model.embed_documents(missing))) if missing else {}
+    pairs = [
+        (text, fresh[text] if text in fresh else previous.index.reconstruct(rows[text]))
+        for text in texts
+    ]
+    return FAISS.from_embeddings(pairs, model, metadatas=[doc.metadata for doc in chunks])
 
 
 def retrieve(index, question, source=None):

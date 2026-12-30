@@ -87,3 +87,26 @@ mark{color:#16312b;background:#e2f896;scroll-margin-top:90px}
 .passage{border-left:2px solid #c7dfcf;margin-top:16px;padding-left:12px}
 .passage p{margin:0!important}
 @media(max-width:720px){.brand{flex-wrap:wrap;height:auto;min-height:68px;padding:10px 0;gap:8px}.brand:has(#new:not([hidden])) #state{display:none}#export{margin-left:auto}.actions{flex-wrap:wrap;gap:7px}.actions select{width:100%;max-width:none}#lab{margin-left:0}.tools{gap:10px}.count{float:none;display:block}.dialog-top,#panel{padding:16px}#new,#export{font-size:13px;padding:6px}}
+
+aside{min-width:0}
+#uploads{margin-bottom:28px}
+#drop{display:grid;width:100%;place-items:center;gap:3px;margin:12px 0 8px;padding:15px 6px;color:var(--green);background:#eff6ef;border:1px dashed #79a59a;font-size:15px;font-weight:600}
+#drop:hover,#drop.over{background:#dfefdf;border-color:var(--green)}
+#drop small{font-weight:400;color:var(--muted)}
+#progress:not(:empty){color:var(--green);font-size:14px;margin-top:10px}
+.upload-row{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;font-size:14px;border-bottom:1px solid var(--line);margin-top:8px}
+.upload-row button:first-child{grid-column:1/-1;overflow-wrap:anywhere}
+.upload-row button:last-child{color:#954438;font-weight:400}
+.actions select{min-width:0;flex:1}
+#lab,#ask{flex-shrink:0}
+@media(max-width:880px){
+ .layout{flex-direction:column;gap:20px}
+ aside{display:contents}
+ #course{order:3}
+ #uploads{margin:0}
+ #drop{grid-template-columns:auto auto;justify-content:center;gap:0 10px;padding:8px;margin:5px 0}
+ #drop svg{grid-row:span 2}
+ #uploads .kicker{display:none}
+ #mine{max-height:150px;overflow:auto}
+}
+@media(max-width:720px){.actions select{flex:0 0 100%}}

@@ -22,7 +22,17 @@ uv run --locked python -m uvicorn app:app --app-dir src --host 127.0.0.1 --port 
 
 Open [Course Leaf](http://127.0.0.1:8045/) once startup finishes. The first run downloads model weights and builds the search index. No API key is required.
 
-![Course Leaf showing a Hangman answer and its PDF citation](docs/screenshots/answer.png)
+![Course Leaf with the document upload area and search controls](docs/screenshots/library.png)
+
+## Ask about your own document
+
+1. Click **Upload or drop a file** or drag one trusted PDF, TXT or Markdown file onto the upload area. Wait for **Ready**.
+2. The app selects your file automatically. Ask a specific question, then check the cited passage. Choose **All documents** to search the combined library.
+3. Use **Remove** to discard an upload and clear the current tab’s chat. Other open tabs may still show earlier conversations until refreshed.
+
+Uploads are temporary. The local server keeps them in memory across page refreshes and drops them on shutdown. Anyone with access to the same local service can read them. Exported notes and copies you download remain on your device.
+
+Each file can contain up to 5 MB, 100 PDF pages and 200,000 extracted characters. Up to five uploads can share 300,000 characters. Use searchable, unlocked PDFs or UTF-8 text. Scans need OCR first. The app reuses unchanged passage vectors and clears previous answer and comparison caches when you modify the library.
 
 ## Try it
 
@@ -76,12 +86,13 @@ uv run --locked python src/evaluate.py
 
 | Path | Contents |
 | --- | --- |
+| [src/uploads.py](src/uploads.py) | File limits, validation and in-memory text extraction |
 | [src/engine.py](src/engine.py) | Document loading, retrieval, prompt and quotation checks |
 | [src/app.py](src/app.py) · [static/](static/) | FastAPI routes and browser interface |
 | [data/](data/) · [tests/](tests/questions.json) | Public handouts and ten evaluation questions |
 | [docs/](docs/) | [Plan](docs/PLAN.md), walkthrough, results and [screenshots](docs/screenshots/) |
 
 > [!NOTE]
-> This is a single-user coursework demo with no login. Keep it on localhost. Files in `data/` are accessible through the app. Adding or changing a PDF, Markdown or TXT file requires a restart. Scans need OCR first.
+> This is a single-user coursework demo with no login. Keep it on localhost. Files in `data/` are accessible through the app. Manual changes in the bundled data folder require a restart. Use the upload control for temporary files.
 
 The [MIT OpenCourseWare materials](docs/SOURCES.md) have their own terms and credits. Dates in the handouts apply to Fall 2016. This independent student project has no MIT affiliation. No separate code license has been declared. Codex assisted with implementation, testing and documentation.
