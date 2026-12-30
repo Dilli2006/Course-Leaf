@@ -1,0 +1,62 @@
+[
+  [
+    "How many guesses do players start with in Hangman?",
+    "PS2",
+    "6 guesses",
+    "6|six"
+  ],
+  [
+    "How many warnings does a Hangman player get?",
+    "PS2",
+    "3 warnings",
+    "3|three"
+  ],
+  [
+    "What percentage of the house price is the down payment in PS1?",
+    "PS1",
+    "25%",
+    "25"
+  ],
+  [
+    "Which search algorithm should I use in PS1 to find the best savings rate?",
+    "PS1",
+    "bisection search",
+    "bisection"
+  ],
+  [
+    "How many points does the wildcard itself earn in the Word Game?",
+    "PS3",
+    "does not receive any points",
+    "no points|not receive any points|zero|0 points|no score"
+  ],
+  [
+    "What is the trigger configuration filename in PS5?",
+    "PS5",
+    "triggers.txt",
+    "triggers\\.txt"
+  ],
+  [
+    "When was PS5 due?",
+    "PS5",
+    "October 19, 2016",
+    "October 19|19 October"
+  ],
+  [
+    "What is the deadline to submit PS5 in 2027?",
+    null,
+    null,
+    null
+  ],
+  [
+    "What is the Wi-Fi password for the student lounge?",
+    null,
+    null,
+    null
+  ],
+  [
+    "Who won the 2011 Cricket World Cup?",
+    null,
+    null,
+    null
+  ]
+]

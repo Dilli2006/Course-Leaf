@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courseleaf · Python Assignment Reader</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to questions</a>
+<header><div class="wrap brand">
+<svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#185a50"/><path fill="#ddf98c" d="M7 9q6 0 10 4v15q-4-4-10-4zm22 0q-6 0-10 4v15q4-4 10-4z"/></svg>
+<strong>Courseleaf</strong><span class="pipe">Assignment reader</span>
+<div id="state" role="status">Connecting…</div></div></header>
+<div class="wrap layout">
+<aside><div class="kicker">Course library</div>
+<h2>Introduction to Computer Science and Programming in Python</h2>
+<p>MIT 6.0001 · Fall 2016</p>
+<nav aria-label="Open original problem sets"></nav>
+<div class="summary" id="summary"></div>
+<a class="official" href="https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/pages/assignments/" target="_blank" rel="noopener">MIT OpenCourseWare ↗</a>
+</aside>
+<main id="main">
+<div class="kicker">Python problem sets</div>
+<h1>Ask about <em>your assignment.</em></h1>
+<p>Get an answer with the exact passage and page from an MIT assignment.</p>
+<form>
+<textarea id="question" aria-label="Your question" name="question" maxlength="420" autocomplete="off" rows="3" required placeholder="How many guesses do players start with in Hangman?"></textarea>
+<div class="actions"><select name="document" aria-label="Search within"><option value="">All problem sets</option></select>
+<button id="ask">Ask <span aria-hidden="true">↗</span></button></div>
+</form>
+<div id="result" aria-live="polite" aria-busy="false"></div>
+<section id="samples"><h2>Try a question</h2>
+<div class="examples"></div></section>
+<footer>Answers can be incomplete. Check the cited PDF before relying on a rule.</footer>
+</main></div></body></html>
